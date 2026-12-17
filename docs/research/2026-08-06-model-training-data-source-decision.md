@@ -121,7 +121,7 @@ and shadow-inference records beneath the supplied directory.
 
 ## Inquiries sent
 
-On 2026-08-06, Gmail confirmed delivery from `rmonroe128@gmail.com` to:
+On 2026-08-06, Gmail confirmed delivery from a personal mailbox to:
 
 - `crsp-subscriptions@morningstar.com` — CRSP US Stock quote, rights, and
   25-security validation request;
