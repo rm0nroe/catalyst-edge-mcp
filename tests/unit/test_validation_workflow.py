@@ -17,11 +17,7 @@ def test_validation_workflow_contract():
         "3.14",
     ]
 
-    steps = [
-        step
-        for job in payload["jobs"].values()
-        for step in job["steps"]
-    ]
+    steps = [step for job in payload["jobs"].values() for step in job["steps"]]
     actions = [step["uses"] for step in steps if "uses" in step]
     assert actions
     assert all(re.fullmatch(r"[^@]+@[0-9a-f]{40}", action) for action in actions)
@@ -35,6 +31,8 @@ def test_validation_workflow_contract():
         "scripts/verify_release.py artifact",
         "npm ci --ignore-scripts",
         "scripts/audit_npm.py",
+        "npm run security:test",
+        "npm run site:test",
         "npm run mcpb:validate",
         "npm run mcpb:pack",
         "scripts/verify_mcpb.py",
@@ -55,3 +53,25 @@ def test_validation_workflow_contract():
         "permissions:\n  contents: write",
     ):
         assert prohibited not in serialized
+
+
+def test_full_npm_audit_precedes_compatibility_checks_and_pack():
+    payload = yaml.load(WORKFLOW.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+    artifact = payload["jobs"]["artifact"]
+    step = next(s for s in artifact["steps"] if s["name"] == "Build and verify MCPB")
+    commands = step["run"].splitlines()
+    required = [
+        "npm ci --ignore-scripts",
+        "uv run --frozen python scripts/audit_npm.py",
+        "npm run security:test",
+        "npm run site:test",
+        "npm run mcpb:validate",
+        "npm run mcpb:pack",
+    ]
+    positions = [commands.index(command) for command in required]
+    assert positions == sorted(positions)
+    assert step.get("continue-on-error", "false") == "false"
+    assert artifact.get("continue-on-error", "false") == "false"
+    assert "|| true" not in step["run"]
+    assert "--omit" not in step["run"]
+    assert "--production" not in step["run"]

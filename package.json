@@ -12,13 +12,21 @@
     "mcpb:pack": "mcpb pack . dist/catalyst-edge-mcp-0.1.8.mcpb && uv run --frozen python scripts/normalize_mcpb.py dist/catalyst-edge-mcp-0.1.8.mcpb",
     "mcpb:sign": "uv run --frozen python scripts/sign_mcpb.py",
     "site:build": "mkdir -p dist-site/assets && cp site/index.html site/privacy.html site/favicon.svg site/styles.css site/app.js dist-site/ && cp docs/validation/launch-assets/catalyst-edge-local-beta/evidence-ledger-1920x800.png docs/validation/launch-assets/catalyst-edge-local-beta/aapl-evidence-flow-1600x1000.png dist-site/assets/",
-    "site:test": "node --test tests/site_intent.test.cjs"
+    "site:test": "node --test tests/site_intent.test.cjs",
+    "security:test": "node --test tests/npm_security.test.cjs"
   },
   "devDependencies": {
     "@anthropic-ai/mcpb": "2.1.2"
   },
   "overrides": {
-    "tmp": "0.2.7"
+    "tmp": "0.2.7",
+    "node-forge": "1.4.5",
+    "undici": "6.29.2",
+    "cross-spawn": "7.1.2",
+    "zod": "4.6.7",
+    "@vercel/blob": {
+      "@vercel/oidc": "4.0.6"
+    }
   },
   "dependencies": {
     "@vercel/blob": "2.6.1"

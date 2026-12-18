@@ -1,4 +1,41 @@
-# Temporary npm audit exception
+# Retired npm audit exception (historical record)
+
+**Retired 2026-12-18. No audit exceptions are active.**
+
+The December 17 installed-artifact job (run 50122460641, job 154548816470)
+reported eight affected packages (one critical, seven high). The previous
+exception expired and could not cover the additional findings. The following
+locked dependency remediation replaces, rather than extends, the exception:
+
+| Dependency | Previous | Remediated |
+| --- | --- | --- |
+| node-forge | 1.4.0 | 1.4.5 |
+| undici | 6.29.0 | 6.29.2 |
+| cross-spawn | 7.0.6 | 7.1.2 |
+| zod | 3.25.76 and 4.1.11 | 4.6.7 (one copy) |
+| @vercel/oidc | 3.8.2 | 4.0.6 |
+| @vercel/cli-config | 0.2.2 | 0.3.6 |
+
+The patched versions are published on npm. The minimum fixes for the December
+findings include [Forge 1.4.4](https://github.com/advisories/GHSA-w73w-hhm4-q25p),
+[Undici 6.29.1](https://github.com/nodejs/undici/releases/tag/v6.29.1),
+[Cross-spawn 7.1.1](https://github.com/advisories/GHSA-w3gc-668g-rf8f), and
+[Zod 4.6.6](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5).
+MCPB 2.1.2 is still the latest published `@anthropic-ai/mcpb` and declares Zod 3.
+Blob 2.6.1 and the newer 2.9.0 release both declare OIDC 3. The exact
+overrides intentionally cross those two dependency ranges; remove them when
+compatible upstream releases are available and pass the same security and
+compatibility checks. No change to MCPB CLI version/integrity, signing,
+bundle inventory, manifest, Blob direct version, or Python runtime is made.
+
+The audit gate now requires exit code zero, report version 2, all severity
+counts zero, and no findings, without an allowlist or date-based bypass.
+It retains the strict JSON form of `npm audit --audit-level=low` for malformed
+report detection and logging. CI runs offline MCPB schema negative controls,
+a mock Blob/OIDC request with no real credentials or network, the existing
+site tests, and the existing manifest/pack/archive verifier.
+
+## Historical rationale (no longer an authorization)
 
 Reviewed 2026-10-06. Expires 2026-11-06 (the gate fails on that date).
 
@@ -30,15 +67,15 @@ accessing `forge.pkcs7` exited 86. Bundle verification also passed. This confirm
 those commands did not use the crypto APIs on the reviewed source and manifest.
 The offline signing test separately verifies OpenSSL rejects tampered content.
 
-## Enforcement and removal
+## Previous enforcement and removal policy (superseded)
 
-`scripts/audit_npm.py` still runs a full npm audit at the low severity threshold.
-It accepts only the exact advisory and its MCPB parent finding, exact installed
+The former `scripts/audit_npm.py` ran a full npm audit at the low severity threshold.
+It accepted only the exact advisory and its MCPB parent finding, exact installed
 lockfile versions and paths, and no available fix. Other findings, changed
-paths/versions, errors, unsupported reports and expiration fail the gate.
+paths/versions, errors, unsupported reports and expiration failed the gate.
 The raw audit report remains visible in CI. Branch protection is unchanged.
 
-Remove the exception and restore plain `npm audit --audit-level=low` when an
-upstream fix is available. Reassess before changing MCPB commands or adding any
+The prior policy required removal of the exception and restoration of plain `npm audit --audit-level=low` when an
+upstream fix became available. That condition is now satisfied. Reassess before changing MCPB commands or adding any
 node-forge consumer. Do not use MCPB's `sign`, `verify` or `info` commands under
 this assessment; imported code alone does not establish runtime exposure.
